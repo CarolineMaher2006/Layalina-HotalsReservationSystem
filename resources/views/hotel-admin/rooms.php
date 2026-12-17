@@ -1,0 +1,13 @@
+<?php $this->layout('dashboard', ['title' => 'Rooms', 'section' => 'hotels']); ?>
+<div class="toolbar"><div><a class="back" href="<?= e(url('/hotel-admin/hotels')) ?>"><i class="fa-solid fa-arrow-<?= is_rtl() ? 'right' : 'left' ?>"></i> <?= e(t('Hotels')) ?></a><h2 class="sub"><?= e(loc($hotel, 'name')) ?></h2></div>
+  <a class="btn btn-primary" href="<?= e(url('/hotel-admin/hotels/' . $hotel['id'] . '/rooms/create')) ?>"><i class="fa-solid fa-plus"></i> <?= e(t('Add room type')) ?></a></div>
+<?php if (!$rooms): ?><?php $this->partial('empty_state', ['icon' => 'fa-bed', 'heading' => 'No room types yet', 'text' => 'Add your first room type so customers can book.']); ?><?php else: ?>
+<div class="table-wrap"><table class="data"><thead><tr><th><?= e(t('Room type')) ?></th><th><?= e(t('Bed')) ?></th><th><?= e(t('Sleeps')) ?></th><th><?= e(t('Price / night')) ?></th><th><?= e(t('Quantity')) ?></th><th><?= e(t('Status')) ?></th><th></th></tr></thead><tbody>
+<?php foreach ($rooms as $r): ?><tr>
+  <td data-label="<?= e(t('Room type')) ?>"><div class="cell-hotel"><img src="<?= e(media($r['images'] ? (int)$r['images'][0]['image_id'] : null)) ?>" alt=""><strong><?= e($r['name']) ?></strong></div></td>
+  <td data-label="<?= e(t('Bed')) ?>"><?= e($r['bed_type']) ?></td><td data-label="<?= e(t('Sleeps')) ?>"><?= (int)$r['capacity'] ?></td><td data-label="<?= e(t('Price / night')) ?>"><?= e(money($r['price_per_night'])) ?></td><td data-label="<?= e(t('Quantity')) ?>"><?= (int)$r['quantity'] ?></td>
+  <td data-label="<?= e(t('Status')) ?>"><span class="badge <?= $r['is_active'] ? 'badge-success' : 'badge-muted' ?>"><?= e($r['is_active'] ? t('On sale') : t('Withdrawn')) ?></span></td>
+  <td class="actions"><a class="btn btn-outline btn-sm" href="<?= e(url('/hotel-admin/rooms/' . $r['id'] . '/edit')) ?>"><?= e(t('Edit')) ?></a><a class="btn btn-outline btn-sm" href="<?= e(url('/hotel-admin/rooms/' . $r['id'] . '/availability')) ?>"><?= e(t('Availability')) ?></a>
+    <form method="post" action="<?= e(url('/hotel-admin/rooms/' . $r['id'] . '/toggle')) ?>"><?= csrf_field() ?><input type="hidden" name="active" value="<?= $r['is_active'] ? 0 : 1 ?>"><button class="btn btn-sm btn-outline" type="submit"><?= e($r['is_active'] ? t('Withdraw') : t('Put on sale')) ?></button></form>
+    <form method="post" action="<?= e(url('/hotel-admin/rooms/' . $r['id'] . '/delete')) ?>" data-confirm="<?= e(t('Delete this room type? This cannot be undone.')) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-danger-outline" type="submit"><i class="fa-solid fa-trash"></i></button></form></td></tr>
+<?php endforeach; ?></tbody></table></div><?php endif; ?>
