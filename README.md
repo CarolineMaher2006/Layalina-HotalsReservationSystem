@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # 🏨 Layalina
@@ -6,13 +7,14 @@
 
 *Discover Egypt. Experience Exceptional Stays.*
 
+[Live Demo !](https://layalina.site.je/Layalina/public/)
+
 `PHP 8.2+` · `MySQL 8 / MariaDB` · `Vanilla JS` · `MVC` · `English + Arabic (RTL)`
 
 </div>
 
----
-
 ## 📑 Contents
+
 1. [What is Layalina?](#1-what-is-layalina)
 2. [Feature tour](#2-feature-tour)
 3. [Quick start](#3-quick-start)
@@ -32,224 +34,576 @@
 ---
 
 ## 1. What is Layalina?
-Layalina lets travellers **search, compare and reserve hotels across Egypt** (Cairo, Alexandria, Luxor, Aswan, Hurghada, Sharm El Sheikh, El Gouna, Marsa Alam). A reservation is **held for 10 minutes** while the customer pays through a **simulated gateway**; unpaid holds expire automatically and release the room. Hotel administrators manage their own properties, and a system administrator governs the platform.
 
-It was built from an SRS (Software Requirements Specification) for a university Software Engineering course and is intentionally framework-free so every architectural decision is visible in the code.
+Layalina lets travellers search, compare, and reserve hotels across Egypt, including Cairo, Alexandria, Luxor, Aswan, Hurghada, Sharm El Sheikh, El Gouna, and Marsa Alam.
 
-| Actor | Can |
-|---|---|
-| **Guest** | Search, view hotels, compare, switch language, register |
-| **Customer** | Reserve, pay (simulated), track reservations, edit profile, get notifications |
-| **Hotel Administrator** | Edit *only assigned* hotels: info, photos, facilities, room types, prices, quantities, per-date availability; view (read-only) their reservations |
-| **System Administrator** | Create hotels, manage hotel-admin/customer accounts, activate/deactivate, assign admins to hotels, monitor bookings and payments |
+A reservation is held for 10 minutes while the customer completes payment through a simulated payment gateway. Unpaid reservations expire automatically, releasing the reserved room inventory.
+
+Hotel administrators manage their assigned properties, while a system administrator governs the entire platform.
+
+The project was developed from a Software Requirements Specification (SRS) for a university Software Engineering course. It is intentionally framework-free so that every architectural decision is visible in the source code.
+
+| Actor | Permissions |
+| :--- | :--- |
+| Guest | Search hotels, view details, compare hotels, switch languages, and register. |
+| Customer | Reserve rooms, make simulated payments, track reservations, edit profiles, and receive notifications. |
+| Hotel Administrator | Manage assigned hotels, including information, photos, facilities, room types, prices, quantities, and per-date availability. View assigned hotel reservations (read-only). |
+| System Administrator | Create hotels, manage hotel administrators and customer accounts, activate/deactivate accounts, assign administrators to hotels, and monitor bookings and payments. |
 
 ## 2. Feature tour
 
 | Area | Highlights |
-|---|---|
-| **Search** | City, dates, guests, price range → only hotels with a room *really free on every night*. Filter by rating & facilities, sort, paginate. |
-| **Exploration** | Photo gallery, facilities, room types with live availability and total price. Compare up to 3 hotels side by side. |
-| **Booking** | Transactional reservation with row locking – the last room can never be sold twice. 10-minute countdown. |
-| **Payment (simulated)** | Card / Mobile Wallet, choose *success* or *failure*; retry while the hold is valid; late payments rejected. **No card data is ever collected.** |
-| **Tracking** | Statuses `PENDING_PAYMENT → CONFIRMED → COMPLETED` (or `EXPIRED` / `CANCELLED`), full status timeline, in-app notifications. |
-| **Hotel admin** | KPI dashboard, hotel & room CRUD, photo upload, availability blocking, reservation list. |
-| **System admin** | Platform KPIs, account management, assignments, bookings & payments monitor. |
-| **UX** | Luxury dark/gold design system (CSS variables), responsive, toasts + confirmation dialogs, **EN ⇄ عربي with RTL layout**. |
+| :--- | :--- |
+| Search | Search by city, dates, guests, and price range. Only hotels with rooms available for every night are displayed. Filter by rating and facilities, sort results, and paginate. |
+| Exploration | Browse hotel photo galleries, facilities, room types, live availability, and total prices. Compare up to three hotels side by side. |
+| Booking | Transactional reservations with database row locking. The last available room cannot be sold twice. Includes a 10-minute countdown. |
+| Payment (simulated) | Choose Card or Mobile Wallet and simulate payment success or failure. Retry while the reservation hold is valid. Late payments are rejected. No real card information is collected. |
+| Tracking | Reservation statuses: `PENDING_PAYMENT`, `CONFIRMED`, `COMPLETED`, `EXPIRED`, and `CANCELLED`. Includes a complete status timeline and in-app notifications. |
+| Hotel administration | KPI dashboard, hotel and room CRUD, photo uploads, availability blocking, and reservation lists. |
+| System administration | Platform KPIs, account management, hotel assignments, booking monitoring, and payment monitoring. |
+| User experience | Luxury dark/gold design system using CSS variables, responsive layouts, toast notifications, confirmation dialogs, and English/Arabic support with RTL layout. |
 
 ## 3. Quick start
 
-**Requirements:** PHP ≥ 8.2 (`pdo_mysql`, `mbstring`, `fileinfo`), MySQL 8 or MariaDB 10.5+, Apache with `mod_rewrite` *or* PHP's built-in server. XAMPP works out of the box.
+### Requirements
+
+- PHP 8.2 or newer.
+- PHP extensions:
+  - `pdo_mysql`
+  - `mbstring`
+  - `fileinfo`
+- MySQL 8 or MariaDB 10.5+.
+- Apache with `mod_rewrite`, or PHP's built-in development server.
+
+XAMPP is also supported.
+
+### Installation
 
 ```bash
-# 1. Get the code
-unzip Layalina.zip && cd Layalina
+# 1. Extract the project
+unzip Layalina.zip
+cd Layalina
 
-# 2. Create the database and load schema + seed data (seed is ~3 MB: it contains the photos)
+# 2. Create the database
 mysql -u root -e "CREATE DATABASE layalina CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+# 3. Import the database schema
 mysql -u root layalina < database/schema.sql
+
+# 4. Import seed data
+# The seed file is approximately 3 MB because it contains hotel photos.
 mysql -u root --max_allowed_packet=64M layalina < database/seed.sql
 
-# 3. Configure
-cp .env.example .env        # then edit DB_USER / DB_PASS if needed
+# 5. Configure the application
+cp .env.example .env
 
-# 4a. Run with PHP's built-in server ...
-php -S localhost:8000 -t public public/index.php      # → http://localhost:8000
+# Edit .env and configure DB_USER / DB_PASS if necessary.
 
-# 4b. ... or with XAMPP: copy the folder to htdocs/Layalina → http://localhost/Layalina/
+# 6. Start the application
+php -S localhost:8000 -t public public/index.php
+
 ```
 
-**XAMPP + phpMyAdmin users:** importing a 3 MB file may hit PHP limits – raise `upload_max_filesize` and `post_max_size` in `php.ini`, or use the CLI above.
+Open the application:
 
-**Optional but recommended – expiry cron** (the app also expires lazily, so it works without it):
+```text
+http://localhost:8000
+
+```
+
+### Alternative: XAMPP
+
+1. Copy the project folder into your XAMPP `htdocs` directory.
+2. Make sure Apache and MySQL are running.
+3. Create the `layalina` database using phpMyAdmin.
+4. Import `database/schema.sql`.
+5. Import `database/seed.sql`.
+6. Configure the `.env` file.
+
+Open:
+
+```text
+http://localhost/Layalina/
+
+```
+
+> **Important:** Importing a 3 MB SQL file through phpMyAdmin may exceed PHP upload limits. If this happens, increase `upload_max_filesize` and `post_max_size` in `php.ini`, or import the file using the MySQL command line.
+
+### Automatic reservation expiry (recommended)
+
+The application can expire reservations lazily when users interact with it. However, configuring a cron job is recommended.
+
+On Linux, add the following cron entry:
+
 ```cron
 * * * * * php /path/to/Layalina/bin/expire-bookings.php >> /path/to/Layalina/storage/logs/cron.log 2>&1
-```
-On Windows use *Task Scheduler* to run the same command every minute.
 
-> Fonts (Google Fonts) and icons (Font Awesome) load from CDNs, so the browser needs internet access for them.
+```
+
+On Windows, use Task Scheduler to execute the same PHP script every minute.
+
+> **Note:** Google Fonts and Font Awesome are loaded through CDNs, so an internet connection is required for their fonts and icons.
 
 ## 4. Demo accounts
-All passwords: **`Layalina@123`**
+
+All demo accounts use the following password:
+
+* **Password:** `Layalina@123`
 
 | Role | Email | Notes |
-|---|---|---|
-| System Administrator | `admin@layalina.test` | `/admin` |
-| Hotel Administrator | `hotel1@layalina.test` | manages hotels 1-4 (`hotel2`/`hotel3`/`hotel4` manage 5-8 / 9-12 / 13-16) |
-| Customer | `customer@layalina.test` | has confirmed, completed and expired demo bookings |
-| Customers | `nour@`, `ahmed@`, `hana@layalina.test` | |
+| --- | --- | --- |
+| System Administrator | `admin@layalina.test` | System administration access (`/admin`). |
+| Hotel Administrator | `hotel1@layalina.test` | Manages hotels 1–4. |
+| Hotel Administrator | `hotel2@layalina.test` | Manages hotels 5–8. |
+| Hotel Administrator | `hotel3@layalina.test` | Manages hotels 9–12. |
+| Hotel Administrator | `hotel4@layalina.test` | Manages hotels 13–16. |
+| Customer | `customer@layalina.test` | Has confirmed, completed, and expired demo bookings. |
+| Customer | `nour@layalina.test` | Demo customer account. |
+| Customer | `ahmed@layalina.test` | Demo customer account. |
+| Customer | `hana@layalina.test` | Demo customer account. |
 
-**Try this in 2 minutes:** Search *Hurghada* with dates next month → compare two hotels → open one, **Reserve** (log in as the customer) → watch the countdown → pay with *Payment fails*, then *Payment succeeds* → see the booking and notification.
+### Try it in two minutes
+
+1. Open the application.
+2. Search for hotels in Hurghada using dates next month.
+3. Compare two hotels.
+4. Open a hotel and select a room.
+5. Log in using the customer demo account.
+6. Make a reservation.
+7. Observe the 10-minute countdown.
+8. Simulate a failed payment.
+9. Retry and simulate a successful payment.
+10. Check the reservation details and notifications.
 
 ## 5. How it works
 
 ### 5.1 Booking lifecycle
+
+The booking lifecycle is represented using a state machine.
+
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING_PAYMENT: reserve (room held 10 min)
-    PENDING_PAYMENT --> CONFIRMED: payment succeeds
-    PENDING_PAYMENT --> PENDING_PAYMENT: payment fails → retry
-    PENDING_PAYMENT --> EXPIRED: hold ended
-    PENDING_PAYMENT --> CANCELLED: customer cancels
-    CONFIRMED --> COMPLETED: check-out passed
+    [*] --> PENDING_PAYMENT: Reserve (10-minute hold)
+
+    PENDING_PAYMENT --> CONFIRMED: Payment succeeds
+    PENDING_PAYMENT --> PENDING_PAYMENT: Payment fails (retry)
+    PENDING_PAYMENT --> EXPIRED: Hold expires
+    PENDING_PAYMENT --> CANCELLED: Customer cancels
+
+    CONFIRMED --> COMPLETED: Check-out passed
+
 ```
 
-### 5.2 Availability (the heart of the system)
-Rooms are inventory **by type and quantity**, not single rooms. For a stay, free units = `quantity − max over nights (overlapping bookings + admin blocks)`. Two stays overlap only when `existing_in < requested_out AND existing_out > requested_in`, so back-to-back stays are fine.
-A booking *consumes* inventory when it is `CONFIRMED`/`COMPLETED`, or `PENDING_PAYMENT` with `expires_at > NOW()`.
+### 5.2 Availability calculation
 
-### 5.3 No double booking
+Rooms are managed as inventory by room type and quantity, rather than as individually tracked physical rooms.
+
+For a requested stay:
+
+```text
+Free units = Room quantity - Maximum occupied units across all nights
+
+```
+
+Two reservations overlap only when:
+
+```text
+existing_check_in < requested_check_out
+AND
+existing_check_out > requested_check_in
+
+```
+
+This means consecutive stays are allowed.
+
+A reservation consumes inventory when its status is:
+
+* `CONFIRMED`
+* `COMPLETED`
+* `PENDING_PAYMENT`, provided that `expires_at > NOW()`.
+
+Expired pending reservations do not consume inventory.
+
+### 5.3 Preventing double bookings
+
+The system uses database transactions and row-level locking to prevent two customers from reserving the last available room simultaneously.
+
 ```mermaid
 sequenceDiagram
     participant A as Customer A
     participant B as Customer B
     participant DB as MySQL
-    A->>DB: BEGIN; SELECT room FOR UPDATE (lock)
-    B->>DB: BEGIN; SELECT room FOR UPDATE (waits…)
-    A->>DB: recompute free units = 1 → INSERT booking → COMMIT
-    DB-->>B: lock released
-    B->>DB: recompute free units = 0 → ROLLBACK
-    B-->>B: "temporarily reserved by another customer"
+
+    A->>DB: BEGIN transaction
+    A->>DB: SELECT room FOR UPDATE
+
+    B->>DB: BEGIN transaction
+    B->>DB: SELECT room FOR UPDATE (waits)
+
+    A->>DB: Recompute availability (1 unit)
+    A->>DB: INSERT booking
+    A->>DB: COMMIT
+
+    DB-->>B: Lock released
+
+    B->>DB: Recompute availability (0 units)
+    B->>DB: ROLLBACK
+
+    B-->>B: Room temporarily reserved by another customer
+
 ```
-Verified by a test that fires 8 simultaneous requests at a room with quantity 1: exactly one wins.
 
-### 5.4 Expiry
-The **database clock is authoritative** (`expires_at` vs `NOW()`); the browser countdown is cosmetic. Three layers: (1) availability queries already ignore expired holds, (2) a lazy sweep runs on search/booking/payment/dashboards, (3) a cron job `bin/expire-bookings.php`. Paying after expiry is rejected, the booking is marked `EXPIRED`, history and a notification are written.
+The implementation is tested using eight simultaneous requests against a room type with a quantity of one.
 
-### 5.5 Images in the database
-Photos are stored as `LONGBLOB` in `images` and streamed by `/media/{id}` (ETag + long cache). `database/seed.sql` embeds each photo as **base64** and decodes it in MySQL with `FROM_BASE64()`. Admin uploads (JPG/PNG/WebP ≤ 3 MB, MIME-sniffed) go to the same table.
+**Expected result:** Exactly one reservation succeeds.
+
+### 5.4 Reservation expiry
+
+The database clock is authoritative. Reservation validity is determined by comparing `expires_at` against `NOW()`.
+
+The browser countdown is only a visual representation and does not determine whether a reservation is valid.
+
+Three expiry mechanisms are implemented:
+
+1. **Availability queries:** Automatically ignore expired pending reservations.
+2. **Lazy expiration:** A cleanup process runs during search, booking, payment, and dashboard operations.
+3. **Cron job:** `bin/expire-bookings.php` periodically expires outstanding reservations.
+
+If a customer attempts to pay after expiration:
+
+* The payment is rejected.
+* The reservation is marked `EXPIRED`.
+* The reservation history is updated.
+* A notification is generated.
+
+### 5.5 Images stored in the database
+
+Hotel photos are stored as `LONGBLOB` values in the `images` table.
+
+Images are served through:
+
+```text
+/media/{id}
+
+```
+
+The media endpoint supports:
+
+* `ETag` headers.
+* Long-term caching.
+* Database-backed image storage.
+
+The `database/seed.sql` file embeds images as Base64 data and decodes them using MySQL's `FROM_BASE64()` function.
+
+Administrator uploads support:
+
+* JPG
+* PNG
+* WebP
+* Maximum file size: 3 MB.
+
+Uploaded images are MIME-checked and stored in the same database table.
 
 ## 6. Architecture
+
+Layalina follows an MVC architecture with additional service and repository layers.
 
 ```mermaid
 flowchart TD
     Browser --> FC["Front Controller (public/index.php)"]
-    FC --> MW["Middleware: CSRF · Auth · Role"]
-    MW --> R[Router] --> C[Controllers]
-    C --> V[Validators]
-    C --> S[Services]
-    S --> I["Repository interfaces"] --> P["PDO repositories"] --> DB[(MySQL)]
-    FC -. exceptions .-> EH[Central ExceptionHandler]
+
+    FC --> MW["Middleware: CSRF, Authentication, Roles"]
+
+    MW --> R["Router"]
+
+    R --> C["Controllers"]
+
+    C --> V["Validators"]
+    C --> S["Services"]
+
+    S --> I["Repository Interfaces"]
+
+    I --> P["PDO Repositories"]
+
+    P --> DB[("MySQL Database")]
+
+    FC -.-> EH["Central Exception Handler"]
+
 ```
 
-Rules: **controllers** do HTTP only · **services** hold business rules · **repositories** hold SQL · **validators** check input · **views** contain no logic beyond display. Details and more diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+### Architectural responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| Controllers | Handle HTTP requests and responses. |
+| Services | Implement business rules and application workflows. |
+| Repositories | Handle database queries and persistence. |
+| Validators | Validate incoming user input. |
+| Models / DTOs | Represent application data and typed objects. |
+| Middleware | Handle authentication, authorization, and CSRF protection. |
+| Views | Render the user interface without containing business logic. |
+| Exception Handler | Centralize error handling and response generation. |
+
+The architecture ensures separation of concerns and makes the application easier to maintain, test, and extend.
+
+More details and diagrams are available in [`docs/ARCHITECTURE.md`](https://www.google.com/search?q=docs/ARCHITECTURE.md).
 
 ## 7. Software-engineering concepts used
 
-| Concept | Where |
-|---|---|
-| **SRS-driven development** | Requirements analysis + full traceability matrix (`docs/`) |
-| **MVC + layered architecture** | Controllers / Services / Repositories / Views |
-| **SOLID** | S: layer split · O: payment strategies & factory · L: interchangeable gateways/repositories · I: small per-aggregate interfaces · D: services depend on interfaces, wired in `config/container.php` |
-| **Design patterns** | Front Controller, Repository, Service Layer, Dependency Injection, Strategy, Factory, Unit of Work, Middleware chain, State machine |
-| **ACID transactions & locking** | `UnitOfWork`, `SELECT … FOR UPDATE` |
-| **Centralised exception handling** | Custom exception hierarchy → one handler → JSON or flash/redirect |
-| **Defensive security** | CSRF, prepared statements, bcrypt, RBAC, ownership checks, safe uploads |
-| **Audit trail** | `booking_status_history`, `payments` per attempt |
-| **Internationalisation** | EN/AR dictionary + RTL CSS using logical properties |
-| **Automated testing** | 46 service/DB tests + 35 HTTP security tests |
-| **Configuration via environment** | `.env`, no secrets in code |
+The project demonstrates several important software engineering concepts and design principles.
 
-Full explanations: [`docs/DESIGN_PATTERNS.md`](docs/DESIGN_PATTERNS.md).
+| Concept | Implementation |
+| --- | --- |
+| SRS-driven development | Requirements analysis and full requirements traceability matrix. |
+| MVC architecture | Separation of controllers, models, and views. |
+| Layered architecture | Controllers, services, repositories, and validators. |
+| SOLID principles | Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion. |
+| Design patterns | Front Controller, Repository, Service Layer, Dependency Injection, Strategy, Factory, Unit of Work, Middleware Chain, and State Machine. |
+| ACID transactions | Database transactions and row-level locking. |
+| Centralized exception handling | Custom exception hierarchy and centralized exception processing. |
+| Defensive security | CSRF protection, prepared statements, password hashing, RBAC, and ownership checks. |
+| Audit trail | `booking_status_history` and payment records for individual attempts. |
+| Internationalization | English and Arabic translations with RTL support. |
+| Automated testing | 46 service/database tests and 35 HTTP security tests. |
+| Environment configuration | Environment variables through `.env`, keeping configuration separate from application code. |
+
+### SOLID principles
+
+* **Single Responsibility Principle (SRP):** Each class has a clearly defined responsibility.
+* **Open/Closed Principle (OCP):** Payment strategies allow new gateway implementations without modifying the core payment workflow.
+* **Liskov Substitution Principle (LSP):** Different payment gateways and repositories can be substituted through their interfaces.
+* **Interface Segregation Principle (ISP):** Interfaces are kept small and focused on specific responsibilities.
+* **Dependency Inversion Principle (DIP):** Services depend on abstractions rather than concrete database implementations.
+
+Full explanations are available in [`docs/DESIGN_PATTERNS.md`](https://www.google.com/search?q=docs/DESIGN_PATTERNS.md).
 
 ## 8. Security
-CSRF token on every POST · PDO prepared statements only · `password_hash`/`password_verify` · session ID regenerated on login, `HttpOnly` + `SameSite=Lax` (+`Secure` over HTTPS), idle timeout · server-side RBAC and hotel-ownership checks (hiding buttons is never the only defence) · IDOR-safe lookups (other users' bookings return 404) · output escaping everywhere · uploads: size cap, `finfo` MIME check, `getimagesize`, extension allow-list, SVG refused, stored in DB (nothing executable on disk) · errors never leak SQL/stack traces; logs live in `storage/logs` outside the web root · optional `FORCE_HTTPS`.
+
+Security is implemented throughout the application using multiple defensive measures.
+
+| Security Measure | Implementation |
+| --- | --- |
+| CSRF protection | CSRF tokens are required for POST requests. |
+| SQL injection prevention | PDO prepared statements are used for database queries. |
+| Password security | `password_hash()` and `password_verify()`. |
+| Session security | Session ID regeneration after login. |
+| Cookie security | `HttpOnly`, `SameSite=Lax`, and `Secure` over HTTPS. |
+| Session timeout | Configurable idle session timeout. |
+| Role-based access control | Server-side authentication and authorization checks. |
+| Ownership validation | Hotel administrators can only manage assigned hotels. |
+| IDOR protection | Unauthorized access to another customer's reservations returns `404`. |
+| Output escaping | User-generated content is escaped before rendering. |
+| File upload validation | File size restrictions, MIME validation, `getimagesize()`, and extension allow-list. |
+| SVG protection | SVG uploads are rejected. |
+| File storage | Uploaded images are stored in the database instead of executable files on disk. |
+| Error handling | SQL errors and stack traces are not exposed to users. |
+| Logging | Application logs are stored in `storage/logs`, outside the public web root. |
+| HTTPS support | Optional `FORCE_HTTPS` configuration. |
+
+Security checks are performed on the server side. Hiding interface elements is never considered sufficient authorization.
 
 ## 9. Project structure
-```
+
+```text
 Layalina/
+│
 ├── app/
-│   ├── Controllers/        HTTP in/out only
-│   ├── Core/               Router, Container (DI), Request/Response, Session, CSRF, i18n, ExceptionHandler
-│   ├── DTOs/ Models/       typed data carriers, enums
-│   ├── Exceptions/         ValidationException, NotFound, Forbidden, Booking, Payment, Database…
-│   ├── Middleware/         Csrf, Auth, Role
-│   ├── Payment/            gateway strategies + factory
-│   ├── Repositories/       Interfaces/ + Implementations/ (PDO)
-│   ├── Services/           business logic
-│   └── Validators/         reusable input rules
-├── bin/                    expire-bookings.php (cron), start-test-db.sh
-├── config/                 app, database, DI wiring
-├── database/               schema.sql, seed.sql, tools/build_seed.py
-├── docs/                   analysis, traceability, architecture, DB, patterns, testing
-├── public/                 index.php + assets (css, js, images)
-├── resources/              views/ and lang/ar.php
-├── routes/web.php
-├── storage/logs/           outside web root
-└── tests/                  run.php, worker.php, http_smoke.sh
+│   ├── Controllers/        HTTP request and response handling
+│   ├── Core/               Router, Container, Request, Response,
+│   │                       Session, CSRF, i18n, ExceptionHandler
+│   ├── DTOs/               Typed data transfer objects
+│   ├── Models/             Application models and enums
+│   ├── Exceptions/         Custom exception classes
+│   ├── Middleware/         CSRF, Authentication, Role
+│   ├── Payment/            Payment gateway strategies and factory
+│   ├── Repositories/
+│   │   ├── Interfaces/     Repository contracts
+│   │   └── Implementations/ PDO repositories
+│   ├── Services/           Application business logic
+│   └── Validators/         Reusable input validation
+│
+├── bin/
+│   ├── expire-bookings.php Cron reservation expiry
+│   └── start-test-db.sh    Test database startup script
+│
+├── config/
+│   ├── app.php             Application configuration
+│   ├── database.php        Database configuration
+│   └── container.php       Dependency injection configuration
+│
+├── database/
+│   ├── schema.sql          Database schema
+│   ├── seed.sql            Sample data and images
+│   └── tools/
+│       └── build_seed.py   Seed generation tool
+│
+├── docs/
+│   ├── REQUIREMENTS_ANALYSIS.md
+│   ├── REQUIREMENTS_TRACEABILITY.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE_DESIGN.md
+│   ├── DESIGN_PATTERNS.md
+│   └── TESTING.md
+│
+├── public/
+│   ├── index.php           Application entry point
+│   └── assets/
+│       ├── css/
+│       ├── js/
+│       └── images/
+│
+├── resources/
+│   ├── views/              Application views
+│   └── lang/
+│       └── ar.php          Arabic translations
+│
+├── routes/
+│   └── web.php             Application routes
+│
+├── storage/
+│   └── logs/               Application logs
+│
+└── tests/
+    ├── run.php             Service and database tests
+    ├── worker.php          Concurrent booking test worker
+    └── http_smoke.sh       HTTP security tests
+
 ```
 
-## 10. Configuration (`.env`)
-| Key | Default | Meaning |
-|---|---|---|
-| `APP_ENV` / `APP_DEBUG` | `development` / `true` | `true` logs technical details to `storage/logs` (never shown to users) |
-| `HOLD_MINUTES` | `10` | Payment window (SRS) |
-| `SESSION_IDLE_MINUTES` | `120` | Idle timeout |
-| `FORCE_HTTPS` | `false` | Redirect to HTTPS + secure cookies |
-| `APP_TIMEZONE` | `Africa/Cairo` | PHP and DB session time zone |
-| `DB_HOST/PORT/NAME/USER/PASS` | `127.0.0.1/3306/layalina/root/` | Database |
+## 10. Configuration
+
+Application configuration is managed through the `.env` file.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `APP_ENV` | `development` | Application environment. |
+| `APP_DEBUG` | `true` | Enables technical error logging. Details are never displayed to users. |
+| `HOLD_MINUTES` | `10` | Reservation payment window. |
+| `SESSION_IDLE_MINUTES` | `120` | Session inactivity timeout. |
+| `FORCE_HTTPS` | `false` | Enables HTTPS redirection and secure cookies. |
+| `APP_TIMEZONE` | `Africa/Cairo` | Application and database session timezone. |
+| `DB_HOST` | `127.0.0.1` | Database server hostname. |
+| `DB_PORT` | `3306` | Database server port. |
+| `DB_NAME` | `layalina` | Database name. |
+| `DB_USER` | `root` | Database username. |
+| `DB_PASS` | *(empty)* | Database password. |
+
+> **Important:** Update the database credentials according to your local MySQL configuration. For production environments, disable debug mode and configure HTTPS.
 
 ## 11. Testing
+
+The project includes automated service/database tests and HTTP security tests.
+
+### Service and database tests
+
 ```bash
-DB_NAME=layalina_test php tests/run.php          # 46 checks – reloads that DB (never use real data!)
-php -S 127.0.0.1:8080 -t public public/index.php &
-./tests/http_smoke.sh http://127.0.0.1:8080       # 35 checks – RBAC, CSRF, IDOR, uploads, JSON, RTL
+DB_NAME=layalina_test php tests/run.php
+
 ```
-What is and is **not** verified (visual QA, Apache, MySQL 8) is listed honestly in [`docs/TESTING.md`](docs/TESTING.md), with a manual checklist.
+
+Expected result:
+
+```text
+46 checks
+
+```
+
+> **Warning:** The test runner reloads the specified test database. Never use your production database or a database containing real user data.
+
+### HTTP security tests
+
+First, start the application:
+
+```bash
+php -S 127.0.0.1:8080 -t public public/index.php
+
+```
+
+Then run:
+
+```bash
+./tests/http_smoke.sh [http://127.0.0.1:8080](http://127.0.0.1:8080)
+
+```
+
+Expected result:
+
+```text
+35 checks
+
+```
+
+The HTTP tests cover:
+
+* Role-based access control (RBAC).
+* CSRF protection.
+* IDOR protection.
+* File upload validation.
+* JSON responses.
+* Arabic and RTL support.
+
+### Testing documentation
+
+The project documentation distinguishes between verified tests and features that have not been fully tested.
+
+Visual QA, Apache compatibility, and MySQL 8 testing are documented in [`docs/TESTING.md`](https://www.google.com/search?q=docs/TESTING.md). The document also includes a manual testing checklist.
 
 ## 12. Documentation index
-| Document | Content |
-|---|---|
-| [REQUIREMENTS_ANALYSIS](docs/REQUIREMENTS_ANALYSIS.md) | Actors, rules, workflows, SRS-vs-brief decisions |
-| [REQUIREMENTS_TRACEABILITY](docs/REQUIREMENTS_TRACEABILITY.md) | Requirement → page → service → tables → status |
-| [ARCHITECTURE](docs/ARCHITECTURE.md) | Layers, sequences, state machine, error flow |
-| [DATABASE_DESIGN](docs/DATABASE_DESIGN.md) | ER diagram, constraints, indexes |
-| [DESIGN_PATTERNS](docs/DESIGN_PATTERNS.md) | Patterns, SOLID, class diagram |
-| [TESTING](docs/TESTING.md) | Results, gaps, manual checklist |
+
+The `docs/` directory contains the project's software engineering documentation.
+
+| Document | Description |
+| --- | --- |
+| [`REQUIREMENTS_ANALYSIS.md`](https://www.google.com/search?q=docs/REQUIREMENTS_ANALYSIS.md) | Actors, business rules, workflows, and SRS-versus-brief decisions. |
+| [`REQUIREMENTS_TRACEABILITY.md`](https://www.google.com/search?q=docs/REQUIREMENTS_TRACEABILITY.md) | Requirement-to-page, service, database table, and implementation status mapping. |
+| [`ARCHITECTURE.md`](https://www.google.com/search?q=docs/ARCHITECTURE.md) | Application layers, sequence diagrams, state machine, and error handling. |
+| [`DATABASE_DESIGN.md`](https://www.google.com/search?q=docs/DATABASE_DESIGN.md) | Entity Relationship Diagram (ERD), database constraints, and indexes. |
+| [`DESIGN_PATTERNS.md`](https://www.google.com/search?q=docs/DESIGN_PATTERNS.md) | Design patterns, SOLID principles, and class diagrams. |
+| [`TESTING.md`](https://www.google.com/search?q=docs/TESTING.md) | Automated test results, testing gaps, and manual testing checklist. |
 
 ## 13. Decisions that differ from the brief
+
+Some implementation decisions were made based on the SRS, security considerations, and practical project requirements.
+
 | Topic | Decision |
-|---|---|
-| Hold time | **10 min** (SRS) instead of 30 – set `HOLD_MINUTES=30` if preferred |
-| Languages | Arabic + English added (SRS requires it) |
-| Payment data | Method + outcome selector only – no card fields (safer, matches "never collect real payment info") |
-| Hotel creation | System Admin creates/assigns; a Hotel Admin may also create (auto-assigned) |
-| Hotel-admin bookings | Read-only (SRS) |
-| Failed payment | Stays `PENDING_PAYMENT`; no `PAYMENT_FAILED` booking status |
-| `COMPLETED` status | Added (SRS) |
-| Newsletter | Omitted (would be a non-functional form) |
-| Branded photos | Two supplied images showing real brands (Hilton, Bellagio) are not used |
+| --- | --- |
+| Reservation hold time | 10 minutes according to the SRS instead of 30 minutes. Can be changed using `HOLD_MINUTES=30`. |
+| Languages | English and Arabic are supported, including RTL layout. |
+| Payment information | Only payment method and simulated outcome are collected. No real card information is requested. |
+| Hotel creation | System administrators can create and assign hotels. Hotel administrators may also create hotels that are automatically assigned to them. |
+| Hotel administrator bookings | Reservation information is read-only for hotel administrators, according to the SRS. |
+| Failed payments | Failed payments keep the reservation in `PENDING_PAYMENT` while the hold remains valid. There is no separate `PAYMENT_FAILED` booking status. |
+| Completed reservations | A `COMPLETED` status is included. |
+| Newsletter | Omitted because it would otherwise be a non-functional form. |
+| Branded photos | Two supplied images displaying real brands (Hilton and Bellagio) are not used. |
 
 ## 14. Known limitations
-No real payment, email or SMS. Search/availability recomputed per request (fine for demo scale; no load tests). Visual QA in real browsers and Apache/MySQL 8 runs were not performed in the build sandbox. The supplied photos are generic and not literally of the named hotels.
+
+The following limitations are known:
+
+* No real payment gateway integration.
+* No email or SMS notification integration.
+* Search and availability are recalculated on each request.
+* The application has not undergone formal load testing.
+* Visual QA in real browsers was not performed in the build sandbox.
+* Apache and MySQL 8 compatibility were not verified in the build sandbox.
+* Supplied hotel photos are generic and may not represent the actual named hotels.
+
+These limitations are documented to distinguish implemented and tested functionality from future improvements.
 
 ## 15. Troubleshooting
-| Symptom | Fix |
-|---|---|
-| Blank/500 page | See `storage/logs/app-*.log` (set `APP_DEBUG=true`) |
-| "Access denied for user" | Fix `DB_USER`/`DB_PASS` in `.env` |
-| Seed import fails with *packet too large* | `--max_allowed_packet=64M` |
-| Links 404 on Apache | Enable `mod_rewrite` and `AllowOverride All` |
-| No images | Seed not loaded fully – reload `seed.sql` |
-| Icons/fonts missing | Browser is offline (CDN) |
 
-<div align="center"><sub>Layalina · University Software Engineering project</sub></div>
+| Problem | Possible solution |
+| --- | --- |
+| Blank page or HTTP 500 error | Check `storage/logs/app-*.log` and enable `APP_DEBUG=true` during development. |
+| Access denied for database user | Verify `DB_USER` and `DB_PASS` in `.env`. |
+| Seed import fails with packet too large | Use `--max_allowed_packet=64M` when importing the seed file. |
+| Apache links return 404 | Enable `mod_rewrite` and `AllowOverride All`. |
+| Hotel images are missing | Verify that `seed.sql` was imported successfully. |
+| Fonts or icons are missing | Check your internet connection because external CDNs are used. |
+| Reservation expires unexpectedly | Verify the database timezone and `HOLD_MINUTES` configuration. |
+| Database connection fails | Ensure MySQL is running and the database exists. |
+
+---
+
+🏨 **Layalina** · Thebes Academy-CS Software Engineering Project
